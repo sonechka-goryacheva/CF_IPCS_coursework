@@ -1,0 +1,287 @@
+python3 tools/test_asm.py
+test_data_label_addresses (__main__.TestDirectives.test_data_label_addresses) ... ok
+test_data_section (__main__.TestDirectives.test_data_section) ... ok
+test_multiple_labels_one_line (__main__.TestDirectives.test_multiple_labels_one_line) ... ok
+test_org_leaves_gap (__main__.TestDirectives.test_org_leaves_gap) ... ok
+test_all_simple_mnemonics (__main__.TestEncoding.test_all_simple_mnemonics) ... ok
+test_branch_backward_and_forward (__main__.TestEncoding.test_branch_backward_and_forward) ... ok
+test_case_insensitive_and_comments (__main__.TestEncoding.test_case_insensitive_and_comments) ... ok
+test_isa_examples (__main__.TestEncoding.test_isa_examples) ... ok
+test_memory_operand_forms (__main__.TestEncoding.test_memory_operand_forms) ... ok
+test_bad_register (__main__.TestErrors.test_bad_register) ... ok
+test_branch_too_far (__main__.TestErrors.test_branch_too_far) ... ok
+test_duplicate_label (__main__.TestErrors.test_duplicate_label) ... ok
+test_imm_ranges (__main__.TestErrors.test_imm_ranges) ... ok
+test_instruction_in_data (__main__.TestErrors.test_instruction_in_data) ... ok
+test_line_number_reported (__main__.TestErrors.test_line_number_reported) ... ok
+test_operand_count (__main__.TestErrors.test_operand_count) ... ok
+test_overlap (__main__.TestErrors.test_overlap) ... ok
+test_reserved_label (__main__.TestErrors.test_reserved_label) ... ok
+test_rom_overflow (__main__.TestErrors.test_rom_overflow) ... ok
+test_undefined_symbol (__main__.TestErrors.test_undefined_symbol) ... ok
+test_unknown_mnemonic (__main__.TestErrors.test_unknown_mnemonic) ... ok
+test_arithmetic (__main__.TestExpressions.test_arithmetic) ... ok
+test_equ_and_labels_in_operands (__main__.TestExpressions.test_equ_and_labels_in_operands) ... ok
+test_call_expansion (__main__.TestPseudo.test_call_expansion) ... ok
+test_call_high_return_address (__main__.TestPseudo.test_call_high_return_address) ... ok
+test_li_sizes (__main__.TestPseudo.test_li_sizes) ... ok
+test_nop_mov_ret (__main__.TestPseudo.test_nop_mov_ret) ... ok
+
+----------------------------------------------------------------------
+Ran 27 tests in 0.039s
+
+OK
+python3 tools/asm.py sw/sort.asm
+ROM: 15 слов -> sw/sort.rom.mem
+RAM: 10 слов -> sw/sort.ram.mem
+Листинг -> sw/sort.lst (символов: 7)
+python3 tools/memcmp.py sw/sort_rom.mem sw/sort.rom.mem
+СОВПАДАЕТ: 15 слов, sw/sort_rom.mem == sw/sort.rom.mem
+python3 tools/memcmp.py sw/sort_data.mem sw/sort.ram.mem
+СОВПАДАЕТ: 10 слов, sw/sort_data.mem == sw/sort.ram.mem
+iverilog -g2005 -Wall -o sim/sort.vvp rtl/*.v tb/tb_sort.v
+vvp sim/sort.vvp | tee sim/sort.log
+WARNING: rtl/Instruction_ROM.v:20: $readmemb(sw/sort_rom.mem): Not enough words in the file for the requested range [0:2047].
+WARNING: rtl/Data_RAM.v:21: $readmemb(sw/sort_data.mem): Not enough words in the file for the requested range [0:255].
+VCD info: dumpfile sim/tb_sort.vcd opened for output.
+Массив до сортировки:
+  RAM[0] = 42
+  RAM[1] = 7
+  RAM[2] = 1000
+  RAM[3] = 7
+  RAM[4] = 0
+  RAM[5] = 65535
+  RAM[6] = 300
+  RAM[7] = 15
+  RAM[8] = 99
+  RAM[9] = 3
+Процессор остановлен (HLT) через 910 тактов
+Массив после сортировки:
+  RAM[0] = 0 (ожидалось 0)
+  RAM[1] = 3 (ожидалось 3)
+  RAM[2] = 7 (ожидалось 7)
+  RAM[3] = 7 (ожидалось 7)
+  RAM[4] = 15 (ожидалось 15)
+  RAM[5] = 42 (ожидалось 42)
+  RAM[6] = 99 (ожидалось 99)
+  RAM[7] = 300 (ожидалось 300)
+  RAM[8] = 1000 (ожидалось 1000)
+  RAM[9] = 65535 (ожидалось 65535)
+TEST PASSED: массив отсортирован верно
+tb/tb_sort.v:105: $finish called at 9135000 (1ps)
+iverilog -g2005 -Wall -DROM_FILE=\"sw/sort.rom.mem\" -DRAM_FILE=\"sw/sort.ram.mem\" -DVCD_FILE=\"sim/tb_sort_asm.vcd\" -o sim/sort_asm.vvp rtl/*.v tb/tb_sort.v
+vvp sim/sort_asm.vvp | tee sim/sort_asm.log
+WARNING: rtl/Instruction_ROM.v:20: $readmemb(sw/sort.rom.mem): Not enough words in the file for the requested range [0:2047].
+WARNING: rtl/Data_RAM.v:21: $readmemb(sw/sort.ram.mem): Not enough words in the file for the requested range [0:255].
+VCD info: dumpfile sim/tb_sort_asm.vcd opened for output.
+Массив до сортировки:
+  RAM[0] = 42
+  RAM[1] = 7
+  RAM[2] = 1000
+  RAM[3] = 7
+  RAM[4] = 0
+  RAM[5] = 65535
+  RAM[6] = 300
+  RAM[7] = 15
+  RAM[8] = 99
+  RAM[9] = 3
+Процессор остановлен (HLT) через 910 тактов
+Массив после сортировки:
+  RAM[0] = 0 (ожидалось 0)
+  RAM[1] = 3 (ожидалось 3)
+  RAM[2] = 7 (ожидалось 7)
+  RAM[3] = 7 (ожидалось 7)
+  RAM[4] = 15 (ожидалось 15)
+  RAM[5] = 42 (ожидалось 42)
+  RAM[6] = 99 (ожидалось 99)
+  RAM[7] = 300 (ожидалось 300)
+  RAM[8] = 1000 (ожидалось 1000)
+  RAM[9] = 65535 (ожидалось 65535)
+TEST PASSED: массив отсортирован верно
+tb/tb_sort.v:105: $finish called at 9135000 (1ps)
+python3 tools/asm.py sw/vending.asm
+ROM: 81 слов -> sw/vending.rom.mem
+Листинг -> sw/vending.lst (символов: 20)
+iverilog -g2005 -Wall -o sim/vending.vvp rtl/*.v tb/tb_vending.v
+vvp sim/vending.vvp | tee sim/vending.log
+WARNING: rtl/Instruction_ROM.v:20: $readmemb(sw/vending.rom.mem): Not enough words in the file for the requested range [0:2047].
+VCD info: dumpfile sim/tb_vending.vcd opened for output.
+[0 нс] Сценарий: начальное состояние
+  ok     [после сброса: 0, LED погашены]: SEG=fff0 LED=0000
+[4025 нс] Сценарий: 5, 2 -> товар без сдачи
+  ok     [баланс 5]: SEG=fff5 LED=0000
+  ok     [товар выдан, сдача 0]: SEG=fff0 LED=0001
+[16095 нс] Сценарий: 5, 5 -> товар и сдача 3
+  ok     [баланс 5]: SEG=fff5 LED=0000
+  ok     [товар + сдача 3]: SEG=fff3 LED=0003
+[28165 нс] Сценарий: 2, 1, 15 -> возврат 3
+  ok     [баланс 2]: SEG=fff2 LED=0000
+  ok     [баланс 3]: SEG=fff3 LED=0000
+  ok     [возврат 3, товара нет]: SEG=fff3 LED=0002
+[44255 нс] Сценарий: 1 x 7 -> товар без сдачи
+  ok     [баланс 1]: SEG=fff1 LED=0000
+  ok     [баланс 2]: SEG=fff2 LED=0000
+  ok     [баланс 3]: SEG=fff3 LED=0000
+  ok     [баланс 4]: SEG=fff4 LED=0000
+  ok     [баланс 5]: SEG=fff5 LED=0000
+  ok     [баланс 6]: SEG=fff6 LED=0000
+  ok     [баланс 7: товар, сдача 0]: SEG=fff0 LED=0001
+[76425 нс] Сценарий: 2, 2, 2, 2 -> товар и сдача 1
+  ok     [баланс 2]: SEG=fff2 LED=0000
+  ok     [баланс 4]: SEG=fff4 LED=0000
+  ok     [баланс 6]: SEG=fff6 LED=0000
+  ok     [товар + сдача 1]: SEG=fff1 LED=0003
+[96535 нс] Сценарий: 5, 5, затем 5 -> сброс после покупки
+  ok     [баланс 5]: SEG=fff5 LED=0000
+  ok     [товар + сдача 3]: SEG=fff3 LED=0003
+  ok     [сброс: баланс 0 (а не 5)]: SEG=fff0 LED=0000
+  ok     [после сброса монеты снова принимаются]: SEG=fff1 LED=0000
+[116645 нс] Сценарий: 2, 15, затем 1 -> сброс после возврата
+  ok     [баланс 2]: SEG=fff2 LED=0000
+  ok     [возврат 2]: SEG=fff2 LED=0002
+  ok     [сброс, клавиша 1 не засчитана]: SEG=fff0 LED=0000
+[132735 нс] Сценарий: 15 и посторонние клавиши при балансе 0
+  ok     [отмена при балансе 0: ничего]: SEG=fff0 LED=0000
+  ok     [клавиша 9 игнорируется]: SEG=fff0 LED=0000
+  ok     [клавиша 0 игнорируется]: SEG=fff0 LED=0000
+[148825 нс] Сценарий: 5, затем посторонние клавиши
+  ok     [баланс 5]: SEG=fff5 LED=0000
+  ok     [клавиша 3 игнорируется]: SEG=fff5 LED=0000
+  ok     [клавиша 14 игнорируется]: SEG=fff5 LED=0000
+  ok     [баланс 7: товар]: SEG=fff0 LED=0001
+[168935 нс] Сценарий: 5, 1, 5 -> максимальная сдача 4
+  ok     [баланс 5]: SEG=fff5 LED=0000
+  ok     [баланс 6]: SEG=fff6 LED=0000
+  ok     [товар + сдача 4]: SEG=fff4 LED=0003
+----------------------------------------------
+Проверок: 36, ошибок: 0
+TEST PASSED: автомат работает по спецификации
+tb/tb_vending.v:161: $finish called at 185025000 (1ps)
+python3 tools/asm.py sw/calc.asm
+ROM: 227 слов -> sw/calc.rom.mem
+RAM: 7 слов -> sw/calc.ram.mem
+Листинг -> sw/calc.lst (символов: 53)
+iverilog -g2005 -Wall -o sim/calc.vvp rtl/*.v tb/tb_calc.v
+vvp sim/calc.vvp | tee sim/calc.log
+WARNING: rtl/Instruction_ROM.v:20: $readmemb(sw/calc.rom.mem): Not enough words in the file for the requested range [0:2047].
+WARNING: rtl/Data_RAM.v:21: $readmemb(sw/calc.ram.mem): Not enough words in the file for the requested range [0:255].
+VCD info: dumpfile sim/tb_calc.vcd opened for output.
+[0 нс] Сценарий: начальное состояние
+  ok     [после сброса: 0]: SEG=fff0
+[30025 нс] Сценарий: 12 + 30 = (основной пример)
+  ok     [набрано 12]: SEG=ff12
+  ok     [после '+' показано 12]: SEG=ff12
+  ok     [набрано 30]: SEG=ff30
+  ok     [12 + 30 = 42]: SEG=ff42
+[107565 нс] Сценарий: 7 - 10 = (отрицательный результат)
+  ok     [7 - 10 = -3 (минус вплотную к числу)]: SEG=ffa3
+[142145 нс] Сценарий: 25 * 4 =
+  ok     [25 * 4 = 100]: SEG=f100
+[176665 нс] Сценарий: 100 / 7 = (целочисленное деление)
+  ok     [100 / 7 = 14]: SEG=ff14
+[212085 нс] Сценарий: деление на ноль и режим ошибки
+  ok     [5 / 0 = E]: SEG=fffe
+  ok     [в режиме ошибки цифра игнорируется]: SEG=fffe
+  ok     [в режиме ошибки '+' игнорируется]: SEG=fffe
+  ok     [C выводит из ошибки: 0]: SEG=fff0
+[290905 нс] Сценарий: 9999 + 1 = (переполнение)
+  ok     [9999 + 1 = E]: SEG=fffe
+[327065 нс] Сценарий: 3 - 5 + 10 = (цепочка с отрицательным промежуточным)
+  ok     [после второго знака показан результат -2]: SEG=ffa2
+  ok     [-2 + 10 = 8]: SEG=fff8
+[377785 нс] Сценарий: пятая цифра игнорируется
+  ok     [набрано 1234]: SEG=1234
+  ok     [пятая цифра не принята]: SEG=1234
+[426225 нс] Сценарий: ведущие нули 0 0 0 0 5
+  ok     [0 0 0 0 5 = 5]: SEG=fff5
+[461005 нс] Сценарий: 256 * 256 = (произведение 65536 = 0 в 16 битах)
+  ok     [256 * 256 = E]: SEG=fffe
+[498585 нс] Сценарий: 9999 * 7 = (69993 в 16 битах заворачивается в 4457)
+  ok     [9999 * 7 = E (перенос при сложении)]: SEG=fffe
+  ok     [5000 * 14 = 70000 -> E (в 16 битах 4464)]: SEG=fffe
+[557925 нс] Сценарий: 200 * 200 = (40000 помещается в 16 бит, но > 9999)
+  ok     [200 * 200 = E]: SEG=fffe
+[595505 нс] Сценарий: 5 - 9999 = (меньше -999)
+  ok     [5 - 9999 = E]: SEG=fffe
+[631985 нс] Сценарий: 0 - 5 * 0 = (нет минус-нуля)
+  ok     [0 - 5 -> -5]: SEG=ffa5
+  ok     [-5 * 0 = 0 (а не минус ноль)]: SEG=fff0
+[681565 нс] Сценарий: + + - 5 = (замена знака, ввод без первого числа)
+  ok     [0 - 5 = -5]: SEG=ffa5
+[716225 нс] Сценарий: 12 + 30 = = (повторное '=')
+  ok     [первое '=']: SEG=ff42
+  ok     [повторное '=' ничего не делает]: SEG=ff42
+[767025 нс] Сценарий: 12 + 30 = + 8 = (продолжение цепочки от результата)
+  ok     [42 + 8 = 50]: SEG=ff50
+[806325 нс] Сценарий: 12 + 30 = 7 = (цифра после '=' начинает новое число)
+  ok     [после '=' набрана 7]: SEG=fff7
+  ok     ['=' без операции ничего не делает]: SEG=fff7
+  ok     [7 + 1 = 8 (старый результат 42 забыт)]: SEG=fff8
+[875985 нс] Сценарий: 5 + * 3 = (замена операции)
+  ok     [5 * 3 = 15]: SEG=ff15
+[910585 нс] Сценарий: 5 + = 3 = ('=' без второго числа)
+  ok     ['=' без второго числа ничего не делает]: SEG=fff5
+  ok     [5 + 3 = 8]: SEG=fff8
+[959125 нс] Сценарий: 0 - 5 = * 3 = (операции над отрицательным)
+  ok     [0 - 5 = -5]: SEG=ffa5
+  ok     [-5 * 3 = -15]: SEG=fa15
+[1009685 нс] Сценарий: 0 - 7 = / 2 = (деление отрицательного, к нулю)
+  ok     [-7 / 2 = -3 (остаток отброшен к нулю)]: SEG=ffa3
+[1046565 нс] Сценарий: 0 - 7 = / 10 = (нет минус-нуля при делении)
+  ok     [-7 / 10 = 0 (а не минус ноль)]: SEG=fff0
+[1084585 нс] Сценарий: границы диапазона
+  ok     [9999 * 1 = 9999]: SEG=9999
+  ok     [999 * 10 = 9990]: SEG=9990
+  ok     [1000 * 10 = 10000 -> E]: SEG=fffe
+  ok     [9999 / 1 = 9999 (самое долгое деление)]: SEG=9999
+[1188325 нс] Сценарий: нижняя граница -999
+  ok     [0 - 999 = -999]: SEG=a999
+  ok     [0 - 1000 = -1000 -> E]: SEG=fffe
+[1246245 нс] Сценарий: 5 + 3 C 4 = (сброс клавишей C)
+  ok     [C: 0]: SEG=fff0
+  ok     [после C операция забыта: показано 4]: SEG=fff4
+[1295825 нс] Сценарий: 2 + 3 * 4 = (цепочка слева направо)
+  ok     [после '*' показано 5]: SEG=fff5
+  ok     [(2 + 3) * 4 = 20]: SEG=ff20
+[1345405 нс] Сценарий: деление с остатком и умножение на ноль
+  ok     [10 / 3 = 3]: SEG=fff3
+  ok     [5 * 0 = 0]: SEG=fff0
+  ok     [0 * 5 = 0]: SEG=fff0
+[1418525 нс] Сценарий: 1234 + 1 =
+  ok     [1234 + 1 = 1235]: SEG=1235
+----------------------------------------------
+Проверок: 53, ошибок: 0
+TEST PASSED: калькулятор работает по спецификации
+tb/tb_calc.v:277: $finish called at 1454685000 (1ps)
+iverilog -g2005 -o sim/bcd.vvp rtl/BIN2BCD.v tb/tb_bin2bcd.v
+vvp sim/bcd.vvp | tee sim/bcd.log
+TEST PASSED: BIN2BCD верен для всех 65536 входов
+tb/tb_bin2bcd.v:28: $finish called at 65536000 (1ps)
+python3 tools/asm.py sw/bcd_sw.asm
+ROM: 46 слов -> sw/bcd_sw.rom.mem
+RAM: 2 слов -> sw/bcd_sw.ram.mem
+Листинг -> sw/bcd_sw.lst (символов: 8)
+python3 tools/asm.py sw/bcd_hw.asm
+ROM: 4 слов -> sw/bcd_hw.rom.mem
+RAM: 2 слов -> sw/bcd_hw.ram.mem
+Листинг -> sw/bcd_hw.lst (символов: 2)
+iverilog -g2005 -Wall -o sim/bcd_cycles.vvp rtl/*.v tb/tb_bcd_cycles.v
+vvp sim/bcd_cycles.vvp | tee sim/bcd_cycles.log
+WARNING: rtl/Instruction_ROM.v:20: $readmemb(sw/bcd_sw.rom.mem): Not enough words in the file for the requested range [0:2047].
+WARNING: rtl/Data_RAM.v:21: $readmemb(sw/bcd_sw.ram.mem): Not enough words in the file for the requested range [0:255].
+WARNING: rtl/Instruction_ROM.v:20: $readmemb(sw/bcd_hw.rom.mem): Not enough words in the file for the requested range [0:2047].
+WARNING: rtl/Data_RAM.v:21: $readmemb(sw/bcd_hw.ram.mem): Not enough words in the file for the requested range [0:255].
+Значение | Программно, тактов | BIN2BCD, тактов | Ускорение
+---------+--------------------+-----------------+----------
+       0 |                 74 |               8 | 9.2
+       7 |                 74 |               8 | 9.2
+      42 |                114 |               8 | 14.2
+     999 |                254 |               8 | 31.7
+    1234 |                134 |               8 | 16.7
+    5678 |                254 |               8 | 31.7
+    9999 |                344 |               8 | 43.0
+TEST PASSED: оба способа дают верный BCD
+tb/tb_bcd_cycles.v:61: $finish called at 12895000 (1ps)
+iverilog -g2005 -o sim/fuzz.vvp rtl/*.v tb/tb_fuzz.v
+python3 tools/fuzz_cpu.py 100
+tests 100 mismatches 0

@@ -1,0 +1,27 @@
+python3 tools/asm.py sw/calc.asm
+ROM: 227 слов -> sw/calc.rom.mem
+RAM: 7 слов -> sw/calc.ram.mem
+Листинг -> sw/calc.lst (символов: 53)
+iverilog -g2005 -DROM_FILE=\"sw/calc.rom.mem\" -DRAM_FILE=\"sw/calc.ram.mem\" -DPROGRAM=\"CALC\" -o sim/play_calc.vvp rtl/*.v tb/tb_play.v
+python3 tools/asm.py sw/vending.asm
+ROM: 81 слов -> sw/vending.rom.mem
+Листинг -> sw/vending.lst (символов: 20)
+iverilog -g2005 -DROM_FILE=\"sw/vending.rom.mem\" -DRAM_FILE=\"\" -DPROGRAM=\"VENDING\" -o sim/play_vending.vvp rtl/*.v tb/tb_play.v
+python3 tools/stress.py calc 2000 1
+короткий     250 клавиш за  0.7 с: SEG=FA63 LED=0000 (эталон SEG=FA63 LED=0000) -> совпало
+точка 25%    500 клавиш за  1.1 с: SEG=FF38 LED=0000 (эталон SEG=FF38 LED=0000) -> совпало
+точка 50%   1000 клавиш за  1.9 с: SEG=FFF2 LED=0000 (эталон SEG=FFF2 LED=0000) -> совпало
+точка 75%   1500 клавиш за  2.7 с: SEG=FFF2 LED=0000 (эталон SEG=FFF2 LED=0000) -> совпало
+точка 100%  2000 клавиш за  3.9 с: SEG=F769 LED=0000 (эталон SEG=F769 LED=0000) -> совпало
+Пиковая память симулятора: 11.7 МБ после короткого, 11.9 МБ после самого длинного прогона
+Рост памяти: нет
+STRESS PASSED: состояние симулятора совпадает с эталоном во всех контрольных точках, память не растёт
+python3 tools/stress.py vending 1000 1
+короткий     125 клавиш за  0.5 с: SEG=FFF6 LED=0000 (эталон SEG=FFF6 LED=0000) -> совпало
+точка 25%    250 клавиш за  0.8 с: SEG=FFF0 LED=0000 (эталон SEG=FFF0 LED=0000) -> совпало
+точка 50%    500 клавиш за  1.5 с: SEG=FFF2 LED=0000 (эталон SEG=FFF2 LED=0000) -> совпало
+точка 75%    748 клавиш за  2.0 с: SEG=FFF1 LED=0003 (эталон SEG=FFF1 LED=0003) -> совпало
+точка 100%  1000 клавиш за  2.1 с: SEG=FFF1 LED=0000 (эталон SEG=FFF1 LED=0000) -> совпало
+Пиковая память симулятора: 11.7 МБ после короткого, 11.7 МБ после самого длинного прогона
+Рост памяти: нет
+STRESS PASSED: состояние симулятора совпадает с эталоном во всех контрольных точках, память не растёт

@@ -1,0 +1,15 @@
+WARNING: rtl/Instruction_ROM.v:20: $readmemb(sw/bcd_sw.rom.mem): Not enough words in the file for the requested range [0:2047].
+WARNING: rtl/Data_RAM.v:21: $readmemb(sw/bcd_sw.ram.mem): Not enough words in the file for the requested range [0:255].
+WARNING: rtl/Instruction_ROM.v:20: $readmemb(sw/bcd_hw.rom.mem): Not enough words in the file for the requested range [0:2047].
+WARNING: rtl/Data_RAM.v:21: $readmemb(sw/bcd_hw.ram.mem): Not enough words in the file for the requested range [0:255].
+Значение | Программно, тактов | BIN2BCD, тактов | Ускорение
+---------+--------------------+-----------------+----------
+       0 |                 74 |               8 | 9.2
+       7 |                 74 |               8 | 9.2
+      42 |                114 |               8 | 14.2
+     999 |                254 |               8 | 31.7
+    1234 |                134 |               8 | 16.7
+    5678 |                254 |               8 | 31.7
+    9999 |                344 |               8 | 43.0
+TEST PASSED: оба способа дают верный BCD
+tb/tb_bcd_cycles.v:61: $finish called at 12895000 (1ps)

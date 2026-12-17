@@ -1,3 +1,5 @@
+SHELL := /bin/bash
+.SHELLFLAGS := -eo pipefail -c
 RTL = rtl/*.v
 
 sim/sort.vvp: $(RTL) tb/tb_sort.v sw/sort_rom.mem sw/sort_data.mem
@@ -77,6 +79,19 @@ stress: vpi/kbd.vpi sim/play_calc.vvp sim/play_vending.vvp
 	python3 tools/stress.py calc 2000 1
 	python3 tools/stress.py vending 1000 1
 
+bcd-cycles:
+	@mkdir -p sim
+	python3 tools/asm.py sw/bcd_sw.asm
+	python3 tools/asm.py sw/bcd_hw.asm
+	iverilog -g2005 -Wall -o sim/bcd_cycles.vvp $(RTL) tb/tb_bcd_cycles.v
+	vvp sim/bcd_cycles.vvp | tee sim/bcd_cycles.log
+
+# Тест ядра на случайных программах против эталонной модели ISA (Python)
+fuzz:
+	@mkdir -p sim
+	iverilog -g2005 -o sim/fuzz.vvp $(RTL) tb/tb_fuzz.v
+	python3 tools/fuzz_cpu.py 100
+
 # Модульные тесты ассемблера
 test-asm:
 	python3 tools/test_asm.py
@@ -88,4 +103,17 @@ wave:
 clean:
 	rm -f sim/*.vvp sim/*.vcd sim/*.log vpi/*.vpi vpi/*.o
 
-.PHONY: sort sort-trace bcd wave asm-sort cmp-sort sort-asm test-asm asm-vending vending asm-calc calc play-calc play-vending stress clean
+.PHONY: sort sort-trace bcd wave asm-sort cmp-sort sort-asm test-asm asm-vending vending asm-calc calc play-calc play-vending stress bcd-cycles fuzz clean
+
+.PHONY: check demo-test synth-ecp5
+check: test-asm cmp-sort sort sort-asm vending calc bcd bcd-cycles fuzz
+	@for log in sort sort_asm vending calc bcd bcd_cycles; do grep -q 'TEST PASSED' sim/$$log.log || exit 1; done
+	@echo "CHECK PASSED"
+
+demo-test: vpi/kbd.vpi sim/play_calc.vvp sim/play_vending.vvp
+	python3 tools/demo_test.py
+
+synth-ecp5: asm-calc
+	@mkdir -p sim
+	yosys -s tools/ecp5.ys > sim/ecp.log
+	nextpnr-ecp5 --25k --package CABGA381 --speed 6 --seed 1 --freq 10 --json sim/ecp5.json --report sim/timing.json --textcfg sim/calc.config 2>&1 | tee sim/ecpnr.log

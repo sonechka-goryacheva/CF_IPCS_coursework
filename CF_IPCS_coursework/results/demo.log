@@ -1,0 +1,7 @@
+calc 12+30= PASS FINAL seg=ff42 led=0000
+calc 7-10= PASS FINAL seg=ffa3 led=0000
+calc 9/0= PASS FINAL seg=fffe led=0000
+calc 9/0=c10/3= PASS FINAL seg=fff3 led=0000
+vending 55 PASS FINAL seg=fff3 led=0003
+vending 52 PASS FINAL seg=fff0 led=0001
+vending 5c PASS FINAL seg=fff5 led=0002

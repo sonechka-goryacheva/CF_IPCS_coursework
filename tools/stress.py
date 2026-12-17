@@ -84,7 +84,9 @@ def main():
     bad = 0
     mem = []
     # короткий прогон (память), затем контрольные точки на 25%, 50%, 75% и 100% длинной серии
-    plan = [('короткий', max(50, n // 8))] + [('точка %d%%' % pct, checkpoint(keys, n * pct // 100)) for pct in (25, 50, 75, 100)]
+    plan = [('короткий', max(50, n // 8))] + [('точка %d%%' % pct, checkpoint(keys, n * pct // 100)) for pct in (25, 50, 75)]
+    # Последнее сравнение всегда охватывает серию целиком, даже после сброса.
+    plan.append(('точка 100%', n))
     for label, count in plan:
         seg, led, dt = run_sim(kind, keys[:count])
         exp = model(keys[:count])[-1]

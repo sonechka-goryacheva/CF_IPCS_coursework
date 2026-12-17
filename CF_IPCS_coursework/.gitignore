@@ -1,0 +1,14 @@
+sim/*.vcd
+*.vvp
+*.out
+a.out
+hello
+.DS_Store
+__pycache__/
+vpi/*.vpi
+vpi/*.o
+sim/*.log
+sim/*.config
+sim/*.json
+sim/*.asc
+sim/fuzz_prog.mem

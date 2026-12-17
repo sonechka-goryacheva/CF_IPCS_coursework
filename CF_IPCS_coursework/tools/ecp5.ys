@@ -1,0 +1,6 @@
+read_verilog rtl/*.v
+chparam -set ROM_FILE "sw/calc.rom.mem" -set RAM_FILE "sw/calc.ram.mem" soc_top
+hierarchy -check -top soc_top
+synth_ecp5 -top soc_top -json sim/ecp5.json
+check -assert
+stat
